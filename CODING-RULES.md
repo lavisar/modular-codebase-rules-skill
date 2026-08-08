@@ -4,7 +4,7 @@
 
 The code examples below come from one **Vite + React + TS + TanStack Query + Zustand +
 Tailwind v4** repo. They illustrate the **principle**, not a required path. Before applying
-anything, read `PROJECT-DETECTION.md` and substitute these placeholders with whatever the
+anything, read `project-detection.md` and substitute these placeholders with whatever the
 current repo actually uses:
 
 | Placeholder | Meaning | Example in the origin repo |
@@ -29,7 +29,7 @@ mechanically.
 
 | Subject | Convention | Example |
 |---|---|---|
-| File | kebab-case | `chat-input.tsx`, `map-be-message-response.ts` |
+| File | kebab-case | `chat-input.tsx`, `home-component.tsx`, `map-be-message-response.ts` |
 | Hook | `use-*.hook.ts` | `use-chat-messages.hook.ts` |
 | Store | `use-*.store.ts` | `use-chat.store.ts` |
 | Type file | `*.type.ts` | `message.type.ts` |
@@ -37,13 +37,16 @@ mechanically.
 | API file | `*.api.ts` | `chat.api.ts` |
 | Query key file | `*.query-key.ts` | `chat.query-key.ts` |
 | Test | `*.test.ts` next to the file under test | `timeline-order.test.ts` |
-| Component | PascalCase | `ChatInput` |
+| Component symbol | PascalCase | `ChatInput`, `HomeComponent` |
 | Constant | SCREAMING_SNAKE_CASE | `MAX_RETRY_COUNT` |
 | Boolean | `is/has/should/can` prefix | `isConnected` |
 
+Component filenames stay kebab-case even when the exported component symbol is PascalCase:
+`home-component.tsx` exports `HomeComponent`.
+
 That table is the origin repo's convention. If the current repo already has a different one
-(Next uses `page.tsx`/`route.ts`, Angular uses `*.service.ts`, Vue uses PascalCase component
-files) → **follow the repo**, do not migrate it to this table.
+(Next uses `page.tsx`/`route.ts`, Angular uses `*.service.ts`) → **follow the repo**, do not
+migrate it to this table.
 
 Format: use the formatter configured in the repo (Prettier/Biome/ESLint stylistic) — run it,
 do not format by hand. No formatter in the repo → match the surrounding file, and never
@@ -192,7 +195,7 @@ log.warn('socket dropped');          // always visible in dev, stripped from pro
 
 ## 10. Display strings & i18n
 
-The decision lives in the **Display strings (i18n)** block of `PROJECT-DETECTION.md` — settled
+The decision lives in the **Display strings (i18n)** block of `project-detection.md` — settled
 at install time (answered by the user) or inferred from dependencies and locale folders.
 Read it before writing any display string.
 
@@ -226,7 +229,7 @@ Read it before writing any display string.
 
 ## 12. Tests
 
-Use the **detected test stack** (`testing:` in `PROJECT-DETECTION.md`) and the commands in the
+Use the **detected test stack** (`testing:` in `project-detection.md`) and the commands in the
 Validation commands block. Do not add a new test runner to a repo that already has one.
 
 - Test file location: follow the repo. No precedent → put `*.test.ts` **next to** the file

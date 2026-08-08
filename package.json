@@ -1,9 +1,10 @@
 {
 	"name": "modular-codebase-rules-skill",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "AI-agent skill for modular codebase rules with framework detection.",
 	"type": "module",
 	"license": "MIT",
+	"homepage": "https://github.com/lavisar/modular-codebase-rules-skill",
 	"private": false,
 	"bin": {
 		"modular-codebase-rules-skill": "bin/modular-codebase-rules.mjs",
@@ -32,5 +33,9 @@
 	},
 	"engines": {
 		"node": ">=18"
+	},
+	"dependencies": {
+		"@clack/prompts": "^0.11.0",
+		"picocolors": "^1.1.1"
 	}
 }

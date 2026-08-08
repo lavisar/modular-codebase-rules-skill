@@ -17,8 +17,8 @@ const commands = {
 if (command === 'help' || command === '--help' || command === '-h') {
 	console.log(`Usage:
   modular-codebase-rules detect [--cwd <project>] [--format json|markdown] [--write] [--out <dir>]
-  modular-codebase-rules install [--cwd <project>] [--force]
-  modular-codebase-rules install-agent-rules [--cwd <project>] [--force]
+  modular-codebase-rules install [--cwd <project>] [--force] [--i18n yes|no] [--yes] [--agents minimal|all|<ids>]
+  modular-codebase-rules install-agent-rules [--cwd <project>] [--force] [--agents minimal|all|<ids>]
   modular-codebase-rules install-codex-skill
 `);
 	process.exit(0);

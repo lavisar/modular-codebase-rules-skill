@@ -5,7 +5,7 @@ Run through all of it. Anything that fails gets fixed before you report — do n
 
 ## Commands to run
 
-Take the real commands from the **Validation commands** block in `PROJECT-DETECTION.md`.
+Take the real commands from the **Validation commands** block in `project-detection.md`.
 It already resolves them against the repo's package manager and `package.json` scripts.
 Do not guess `npm run …`.
 
@@ -22,7 +22,7 @@ Do not guess `npm run …`.
 
 ## Architecture
 
-- [ ] New files sit in the right place per `ARCHITECTURE.md` and the detected framework's conventions
+- [ ] New files sit in the right place per `architecture.md` and the detected framework's conventions
 - [ ] No new barrel export (`index.ts`)
 - [ ] Imports use the repo's configured alias (`@/`, `~/`, `$lib`…), no `../../` climbing
 - [ ] No cross-module import `modules/a` → `modules/b`
@@ -46,7 +46,7 @@ Do not guess `npm run …`.
 - [ ] No hardcoded colors — use tokens from the detected styling system (`var(--color-*)`, theme tokens…)
 - [ ] No new `.css` file (except keyframes/safe-area, with a comment explaining why)
 - [ ] Dynamic classes go through the repo's helper (`cn()`, `clsx`…), not manual string concatenation
-- [ ] Display strings follow the **Display strings (i18n)** block of `PROJECT-DETECTION.md`:
+- [ ] Display strings follow the **Display strings (i18n)** block of `project-detection.md`:
       `yes` → i18n key added to every locale · `no` → written inline in the codebase's own
       language, with no new i18n library
 - [ ] Every data-fetching screen handles loading / error / empty

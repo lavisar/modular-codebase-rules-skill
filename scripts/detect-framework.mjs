@@ -54,7 +54,7 @@ const result = await detectProject(cwd, { i18nChoice: args.i18n ?? 'auto' });
 if (args.write) {
 	const outDir = resolve(args.out ?? join(cwd, SKILL_RELATIVE_DIR));
 	await writeDetectionFiles(outDir, result);
-	console.log(`Wrote PROJECT-DETECTION.{json,md} to ${outDir}`);
+	console.log(`Wrote project-detection.{json,md} to ${outDir}`);
 } else if (format === 'markdown') {
 	console.log(toMarkdown(result));
 } else {
@@ -73,7 +73,7 @@ function parseArgs(argv) {
 		else if (arg === '--help' || arg === '-h') {
 			console.log(`Usage: detect-framework [--cwd <project>] [--format json|markdown] [--write] [--out <dir>] [--i18n yes|no|auto]
 
-  --write   Refresh PROJECT-DETECTION.json and PROJECT-DETECTION.md instead of
+  --write   Refresh project-detection.json and project-detection.md instead of
             printing to stdout. Defaults to <cwd>/${SKILL_RELATIVE_DIR}.
   --out     Directory to write the detection files into (implies --write).
   --i18n    Record whether display strings go through i18n. "auto" (default)
@@ -95,8 +95,8 @@ function normaliseI18nChoice(value) {
 
 async function writeDetectionFiles(outDir, detection) {
 	await mkdir(outDir, { recursive: true });
-	await writeFile(join(outDir, 'PROJECT-DETECTION.json'), `${JSON.stringify(detection, null, 2)}\n`);
-	await writeFile(join(outDir, 'PROJECT-DETECTION.md'), `${toMarkdown(detection)}\n`);
+	await writeFile(join(outDir, 'project-detection.json'), `${JSON.stringify(detection, null, 2)}\n`);
+	await writeFile(join(outDir, 'project-detection.md'), `${toMarkdown(detection)}\n`);
 }
 
 async function detectProject(projectRoot, options = {}) {
@@ -428,7 +428,7 @@ function toI18nSection(i18n) {
 	if (i18n.enabled) {
 		lines.push(
 			'**Rule:** never hardcode a display string. Add the key through the library above and',
-			'add it to every locale listed. Follow `CODING-RULES.md` section 10.',
+			'add it to every locale listed. Follow `coding-rules.md` section 10.',
 		);
 		if (i18n.libraries.length === 0) {
 			lines.push(
@@ -511,7 +511,7 @@ function toMarkdown(result) {
 		'',
 		'## Validation commands',
 		'',
-		'Substitute these for the placeholders in `CHECKLIST.md`. `null` means the repo has no such',
+		'Substitute these for the placeholders in `checklist.md`. `null` means the repo has no such',
 		'script — skip that check instead of inventing a command.',
 		'',
 		`- lint: ${formatCommand(result.commands.lint)}`,

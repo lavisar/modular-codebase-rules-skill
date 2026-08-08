@@ -5,20 +5,39 @@
 Run directly with `npx`:
 
 ```bash
-npx --yes modular-codebase-rules-skill install
+npx modular-codebase-rules-skill install
+```
+
+Run directly from GitHub:
+
+```bash
+npx github:lavisar/modular-codebase-rules-skill install
 ```
 
 Install into another project:
 
 ```bash
-npx --yes modular-codebase-rules-skill install --cwd /path/to/project
+npx modular-codebase-rules-skill install --cwd /path/to/project
+```
+
+Install into another project from GitHub:
+
+```bash
+npx github:lavisar/modular-codebase-rules-skill install --cwd /path/to/project
 ```
 
 Pin i18n behavior explicitly:
 
 ```bash
-npx --yes modular-codebase-rules-skill install --i18n yes
-npx --yes modular-codebase-rules-skill install --i18n no
+npx modular-codebase-rules-skill install --i18n yes
+npx modular-codebase-rules-skill install --i18n no
+```
+
+For CI or fully non-interactive installs, `npx --yes` answers npm's package download prompt,
+while `install --yes` accepts this installer's defaults:
+
+```bash
+npx --yes modular-codebase-rules-skill install --yes
 ```
 
 Or install globally:
@@ -42,7 +61,25 @@ i18n, and validation rules that match the project.
 
 ## Supported Agents
 
-The installer writes lightweight pointer files for common AI coding agents:
+By default, the installer keeps the target repo quiet: it writes one root pointer file,
+`AGENTS.md`, and stores the full rule pack under `.agents/skills/modular-codebase-rules/`.
+In an interactive terminal, the installer shows a checkbox list so you can choose only the
+agent adapters this repo actually uses.
+
+Generate every best-effort adapter only when the repo needs them:
+
+```bash
+npx modular-codebase-rules-skill install --agents all
+```
+
+Generate only specific adapters in CI or scripts:
+
+```bash
+npx modular-codebase-rules-skill install --agents codex,cursor,claude
+```
+
+In `--agents all` mode, the installer writes lightweight pointer files for common AI coding
+agents:
 
 - Codex / OpenAI coding agents: `AGENTS.md`
 - Claude Code: `CLAUDE.md`, `.claude/CLAUDE.md`
@@ -89,16 +126,16 @@ That folder contains:
 
 ```text
 SKILL.md
-PROJECT-DETECTION.md
-PROJECT-DETECTION.json
-ARCHITECTURE.md
-CODING-RULES.md
-CHECKLIST.md
-REVIEW-BACKLOG.md
+project-detection.md
+project-detection.json
+architecture.md
+coding-rules.md
+checklist.md
+review-backlog.md
 scripts/detect-framework.mjs
 ```
 
-The root-level agent files are only pointers. They tell the agent to read:
+The default root-level `AGENTS.md` file is only a pointer. It tells the agent to read:
 
 ```text
 .agents/skills/modular-codebase-rules/SKILL.md
@@ -113,14 +150,47 @@ before coding.
 2. Detection is cached in:
 
    ```text
-   .agents/skills/modular-codebase-rules/PROJECT-DETECTION.md
+   .agents/skills/modular-codebase-rules/project-detection.md
    ```
 
-3. Agent pointer files are generated or updated with a marked block.
+3. `AGENTS.md` is generated or updated with a marked block. Use `--agents all` when the repo
+   needs Claude, Gemini, Cursor, Copilot, Windsurf, Cline, Roo, DeepSeek, Qwen, or generic
+   adapter files too.
 4. On every coding task, the agent reads the pointer, then `SKILL.md`.
 5. `SKILL.md` tells the agent to read only the deeper rule files needed for the task.
 
 This keeps token use low. Agents do not preload every rule file for every task.
+
+## Estimated Token Cost
+
+Rough estimates at ~4 bytes per token. Actual counts vary by tokenizer and by how large
+`project-detection.md` grows for your repo.
+
+| File | Size | ~Tokens | Read when |
+|---|--:|--:|---|
+| `AGENTS.md` (pointer) | 1.3 kB | ~330 | Always — this is the only file loaded on every turn |
+| `SKILL.md` | 3.6 kB | ~900 | Any coding task |
+| `project-detection.md` | ~2.1 kB | ~530 | Any coding task |
+| `architecture.md` | 5.5 kB | ~1,360 | New or moved files, module boundaries |
+| `coding-rules.md` | 13.6 kB | ~3,400 | Hooks, API, stores, styling, tests |
+| `checklist.md` | 3.1 kB | ~770 | Before final response or commit |
+| `review-backlog.md` | 4.5 kB | ~1,120 | Only in the origin repo |
+| **Whole pack** | **33.7 kB** | **~8,400** | Never, under normal use |
+
+What that means per task:
+
+| Task | Files read | ~Tokens |
+|---|---|--:|
+| Question about the repo, no code change | pointer only | **~330** |
+| Small edit inside an existing file | pointer + skill + detection | **~1,800** |
+| New feature, new files | + architecture + coding-rules + checklist | **~7,300** |
+| Refactor in the origin repo | + review-backlog | **~8,400** |
+
+The saving comes from *what is always loaded*, not from the total size. A monolithic
+`CLAUDE.md` / `AGENTS.md` holding these same rules costs ~8,400 tokens on **every** turn of
+**every** conversation. Here the always-loaded footprint is the ~330-token pointer, and the
+rest is pulled in on demand — so a session that never touches code pays ~4% of the monolithic
+cost, and even a full feature build pays it once rather than per turn.
 
 ## Refresh Detection
 
@@ -141,8 +211,8 @@ modular-codebase-rules detect --cwd "$PWD" --format json
 
 ```bash
 modular-codebase-rules detect [--cwd <project>] [--format json|markdown] [--write]
-modular-codebase-rules install [--cwd <project>] [--force] [--i18n yes|no] [--yes]
-modular-codebase-rules install-agent-rules [--cwd <project>] [--force]
+modular-codebase-rules install [--cwd <project>] [--force] [--i18n yes|no] [--yes] [--agents minimal|all|<ids>]
+modular-codebase-rules install-agent-rules [--cwd <project>] [--force] [--agents minimal|all|<ids>]
 modular-codebase-rules install-codex-skill
 ```
 
@@ -159,11 +229,11 @@ detect-codebase-framework
 The skill uses progressive disclosure:
 
 - `SKILL.md` is short and must be read first.
-- `PROJECT-DETECTION.md` is the cached stack summary.
-- `ARCHITECTURE.md` is read only for file placement and module boundaries.
-- `CODING-RULES.md` is read only for implementation details.
-- `CHECKLIST.md` is read before final reporting, commit, or PR.
-- `REVIEW-BACKLOG.md` is legacy context and should only apply when its paths exist.
+- `project-detection.md` is the cached stack summary.
+- `architecture.md` is read only for file placement and module boundaries.
+- `coding-rules.md` is read only for implementation details.
+- `checklist.md` is read before final reporting, commit, or PR.
+- `review-backlog.md` is legacy context and should only apply when its paths exist.
 
 This design keeps day-to-day token consumption low while preserving deeper rules for larger
 tasks.
@@ -173,5 +243,13 @@ tasks.
 - The detector is heuristic. It should guide the agent, not replace reading nearby code.
 - The package does not install runtime dependencies into your app.
 - The installer is idempotent: it updates its own marked block instead of duplicating it.
-- Existing instruction files are preserved; the generated pointer block is appended unless
-  `--force` is used.
+- Existing instruction files are never destroyed. A file that already contains the marker
+  block has that block updated in place. A file with unmarked content gets the block appended
+  to the end.
+- `--force` only changes that last case: instead of appending, it rewrites the file with just
+  the generated block. The previous contents are copied to `<file>.bak` first (`.bak.1`,
+  `.bak.2`… if a backup already exists) and the installer prints the backup paths, so nothing
+  is lost. You rarely need this flag.
+- `--agents minimal` is the default and writes only `AGENTS.md`; `--agents all` writes every
+  supported adapter pointer. You can also pass comma-separated ids: `codex`, `claude`,
+  `gemini`, `cursor`, `copilot`, `windsurf`, `cline`, `roo`, `deepseek`, `qwen`, `generic`.

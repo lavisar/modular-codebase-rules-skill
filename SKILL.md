@@ -12,7 +12,7 @@ Use this as a small router, not a full manual. Load deeper files only when the t
 At the project root, inspect existing framework signals. Prefer the saved project-local detection if present:
 
 ```bash
-cat .agents/skills/modular-codebase-rules/PROJECT-DETECTION.md
+cat .agents/skills/modular-codebase-rules/project-detection.md
 ```
 
 If missing, or stale after a dependency/lockfile/tooling change, refresh the cache with `--write`:
@@ -37,7 +37,7 @@ Write new strings in that language rather than defaulting to English, and never 
 library to a repo that answered "no".
 
 The detection report includes a **Validation commands** block resolved against the repo's
-package manager and `package.json` scripts. Use those exact commands wherever `CHECKLIST.md`
+package manager and `package.json` scripts. Use those exact commands wherever `checklist.md`
 shows a `<lint>` / `<typecheck>` / `<test>` / `<build>` placeholder. A `null` entry means the
 repo has no such script — skip that check rather than inventing a command.
 
@@ -56,14 +56,14 @@ Read deeper only when relevant:
 
 | Need | File |
 |---|---|
-| New/moved files, module boundaries | `ARCHITECTURE.md` |
-| Hooks, API, stores, styling, tests, naming | `CODING-RULES.md` |
-| Final response, commit, PR readiness | `CHECKLIST.md` |
-| Known legacy debt for the original repo only | `REVIEW-BACKLOG.md` |
+| New/moved files, module boundaries | `architecture.md` |
+| Hooks, API, stores, styling, tests, naming | `coding-rules.md` |
+| Final response, commit, PR readiness | `checklist.md` |
+| Known legacy debt for the original repo only | `review-backlog.md` |
 
-`ARCHITECTURE.md` and `CODING-RULES.md` illustrate their rules with examples from one
+`architecture.md` and `coding-rules.md` illustrate their rules with examples from one
 Vite + React + TanStack Query + Zustand + Tailwind v4 repo. Treat concrete paths, imports,
-and commands there as *examples of the principle*, not as required identifiers — `CODING-RULES.md`
+and commands there as *examples of the principle*, not as required identifiers — `coding-rules.md`
 section 0 maps each one to a placeholder you resolve from the detection report.
 
 If a referenced file/path does not exist in the current repo, ignore that repo-specific rule and use the detected framework convention. Never introduce a library, logger, i18n system, or test runner that the repo does not already have, just to satisfy a rule.
