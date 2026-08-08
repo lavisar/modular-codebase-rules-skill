@@ -1,11 +1,12 @@
 {
 	"name": "modular-codebase-rules-skill",
 	"version": "0.1.0",
-	"description": "Codex/AI-agent skill for modular codebase rules with framework detection.",
+	"description": "AI-agent skill for modular codebase rules with framework detection.",
 	"type": "module",
 	"license": "MIT",
 	"private": false,
 	"bin": {
+		"modular-codebase-rules-skill": "bin/modular-codebase-rules.mjs",
 		"modular-codebase-rules": "bin/modular-codebase-rules.mjs",
 		"install-modular-codebase-rules-skill": "scripts/install-agent-instructions.mjs",
 		"install-codex-modular-codebase-rules-skill": "bin/install-skill.mjs",
@@ -13,6 +14,7 @@
 		"detect-codebase-framework": "scripts/detect-framework.mjs"
 	},
 	"files": [
+		"README.md",
 		"SKILL.md",
 		"ARCHITECTURE.md",
 		"CODING-RULES.md",
