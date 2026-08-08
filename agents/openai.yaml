@@ -1,0 +1,3 @@
+display_name: Modular Codebase Rules
+short_description: Enforce modular architecture and coding rules after detecting the project framework.
+default_prompt: Use this skill to inspect the current project, detect its framework and tooling, then apply the matching modular codebase rules before editing code.
