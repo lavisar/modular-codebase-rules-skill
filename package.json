@@ -1,6 +1,6 @@
 {
 	"name": "modular-codebase-rules-skill",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "AI-agent skill for modular codebase rules with framework detection.",
 	"type": "module",
 	"license": "MIT",

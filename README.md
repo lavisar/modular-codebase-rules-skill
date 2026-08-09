@@ -1,5 +1,10 @@
 # Modular Codebase Rules Skill
 
+[![npm downloads](https://img.shields.io/npm/dm/modular-codebase-rules-skill.svg)](https://www.npmjs.com/package/modular-codebase-rules-skill)
+[![npm total downloads](https://img.shields.io/npm/dt/modular-codebase-rules-skill.svg)](https://www.npmjs.com/package/modular-codebase-rules-skill)
+[![npm version](https://img.shields.io/npm/v/modular-codebase-rules-skill.svg)](https://www.npmjs.com/package/modular-codebase-rules-skill)
+[![license](https://img.shields.io/npm/l/modular-codebase-rules-skill.svg)](https://www.npmjs.com/package/modular-codebase-rules-skill)
+
 ## Install
 
 Run directly with `npx`:
