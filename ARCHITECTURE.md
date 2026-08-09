@@ -82,6 +82,32 @@ Used by exactly one feature?
 Unsure whether something is shared? → **put it in the module.** Promote it to shared once
 there is a real second consumer, not on speculation.
 
+## One feature's API setup lives in one module
+
+Everything a feature needs to call its endpoints stays together, under that feature's module:
+
+```
+modules/<feature>/
+  api/<feature>.api.ts          # request + response mapping
+  api/<feature>.query-key.ts    # cache keys for those requests
+  hooks/use-*-query.hook.ts     # the only thing the UI calls
+  types/<feature>.type.ts       # request / response / domain types
+  services/                     # orchestration over several of those calls
+```
+
+- Do **not** split one feature's API setup across `src/api/`, `src/hooks/queries/`, and the
+  module. Adding an endpoint should touch one module, not three shared directories.
+- Only the **transport** is shared: the single HTTP client, interceptors, auth/refresh logic,
+  error helpers, and the generic response envelope type live in `src/api` / `src/lib`. Feature
+  endpoints never do.
+- A second module genuinely needs the same endpoint → move the whole cluster (api + keys +
+  hook + types) to shared in one change. Never leave an endpoint half-shared.
+- Framework with its own server layer (Next route handlers/server actions, Nuxt `server/`,
+  SvelteKit `+page.server.ts`) → keep the server file where the framework requires it, and keep
+  the client-side cluster in the module.
+- Exception: the repo already centralizes these (see the reality table above). Respect its
+  single source of truth and place only *new* clusters in the module.
+
 ## Module boundaries
 
 - A module **does not** import from `modules/<other>/`. If something must be shared, promote

@@ -26,6 +26,9 @@ Do not guess `npm run …`.
 - [ ] No new barrel export (`index.ts`)
 - [ ] Imports use the repo's configured alias (`@/`, `~/`, `$lib`…), no `../../` climbing
 - [ ] No cross-module import `modules/a` → `modules/b`
+- [ ] A feature's API setup (api file, query keys, data-fetching hook, request/response types)
+      sits in that feature's module, not spread across shared directories — only the shared
+      HTTP client/interceptors/error helpers stay global
 - [ ] Shared directories do not import back from feature/module directories
 - [ ] New files ≤ 400 lines; no god file grew further
 

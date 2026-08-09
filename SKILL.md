@@ -48,6 +48,7 @@ Always:
 - Follow the detected framework/router/build conventions; never force React/Vite patterns onto Next, Nuxt, Angular, SvelteKit, React Native, or unknown stacks.
 - Keep feature-specific code inside the feature/module. Promote shared code only after a real second consumer.
 - Keep UI/components out of direct HTTP calls. Route through hook/composable/service → API/client.
+- Keep one feature's whole API setup — API file, query keys, data-fetching hook, request/response types — inside that feature's module. Only the shared HTTP client, interceptors, and error helpers stay global.
 - Keep server state in the detected data-fetching cache, not in client stores.
 - Avoid new barrel exports unless the repo already requires them.
 - Keep files small, diffs scoped, types explicit, and validation commands aligned with the detected package manager.

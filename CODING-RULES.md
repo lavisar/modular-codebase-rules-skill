@@ -137,6 +137,10 @@ Rules:
 
 ## 6. API layer
 
+- One feature's API setup lives in **one** module: `api/*.api.ts`, `api/*.query-key.ts`, the
+  `use-*.hook.ts` that wraps it, and its request/response types all sit under
+  `modules/<feature>/`. Only the shared transport (`<http-client>`, interceptors, error
+  helpers, response envelope type) stays global — see `architecture.md`.
 - `<http-client>` is the **only** client — do not create new instances, do not scatter direct
   `fetch` calls. No central client in the repo → create one first, then every API file uses it.
 - Each API function: takes typed parameters, returns a mapped domain type, and **throws** on

@@ -169,13 +169,13 @@ Rough estimates at ~4 bytes per token. Actual counts vary by tokenizer and by ho
 | File | Size | ~Tokens | Read when |
 |---|--:|--:|---|
 | `AGENTS.md` (pointer) | 1.3 kB | ~330 | Always — this is the only file loaded on every turn |
-| `SKILL.md` | 3.6 kB | ~900 | Any coding task |
+| `SKILL.md` | 3.8 kB | ~950 | Any coding task |
 | `project-detection.md` | ~2.1 kB | ~530 | Any coding task |
-| `architecture.md` | 5.5 kB | ~1,360 | New or moved files, module boundaries |
-| `coding-rules.md` | 13.6 kB | ~3,400 | Hooks, API, stores, styling, tests |
-| `checklist.md` | 3.1 kB | ~770 | Before final response or commit |
+| `architecture.md` | 6.9 kB | ~1,730 | New or moved files, module boundaries |
+| `coding-rules.md` | 14.0 kB | ~3,490 | Hooks, API, stores, styling, tests |
+| `checklist.md` | 3.3 kB | ~830 | Before final response or commit |
 | `review-backlog.md` | 4.5 kB | ~1,120 | Only in the origin repo |
-| **Whole pack** | **33.7 kB** | **~8,400** | Never, under normal use |
+| **Whole pack** | **35.9 kB** | **~9,000** | Never, under normal use |
 
 What that means per task:
 
@@ -183,8 +183,8 @@ What that means per task:
 |---|---|--:|
 | Question about the repo, no code change | pointer only | **~330** |
 | Small edit inside an existing file | pointer + skill + detection | **~1,800** |
-| New feature, new files | + architecture + coding-rules + checklist | **~7,300** |
-| Refactor in the origin repo | + review-backlog | **~8,400** |
+| New feature, new files | + architecture + coding-rules + checklist | **~7,850** |
+| Refactor in the origin repo | + review-backlog | **~9,000** |
 
 The saving comes from *what is always loaded*, not from the total size. A monolithic
 `CLAUDE.md` / `AGENTS.md` holding these same rules costs ~8,400 tokens on **every** turn of
