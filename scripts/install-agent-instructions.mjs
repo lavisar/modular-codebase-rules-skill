@@ -8,7 +8,8 @@ import { cancel, intro, isCancel, log, multiselect, note, outro, select, spinner
 import pc from 'picocolors';
 
 const execFileAsync = promisify(execFile);
-const skillSource = resolve(dirname(fileURLToPath(import.meta.url)), '../plugin/skills/modular-codebase-rules');
+const scriptsDir = dirname(fileURLToPath(import.meta.url));
+const skillSource = resolve(scriptsDir, '../plugin/skills/modular-codebase-rules');
 const skillRelativeDir = '.agents/skills/modular-codebase-rules';
 const startMarker = '<!-- modular-codebase-rules:start -->';
 const endMarker = '<!-- modular-codebase-rules:end -->';
@@ -148,7 +149,7 @@ function parseArgs(argv) {
 }
 
 async function runDetector(projectRoot) {
-	const detector = join(skillSource, 'scripts', 'detect-framework.mjs');
+	const detector = join(scriptsDir, 'detect-framework.mjs');
 	const { stdout } = await execFileAsync(process.execPath, [detector, '--cwd', projectRoot, '--format', 'json']);
 	return JSON.parse(stdout);
 }
@@ -260,12 +261,14 @@ function parseAgentMode(value) {
 
 async function copyRulePack(target) {
 	await cp(skillSource, target, { recursive: true });
+	// Kept out of plugin/: Claude's plugin directory refuses scripts from unverified publishers.
+	for (const script of ['detect-framework.mjs', 'run-quiet.mjs']) await cp(join(scriptsDir, script), join(target, 'scripts', script));
 	// Files from older versions; an upgrade must not leave them for agents to read.
 	for (const old of ['coding-rules.md', 'checklist.md']) await rm(join(target, old), { force: true });
 }
 
 async function writeDetection(target, projectRoot, i18nChoice) {
-	const detector = join(skillSource, 'scripts', 'detect-framework.mjs');
+	const detector = join(scriptsDir, 'detect-framework.mjs');
 	await execFileAsync(process.execPath, [detector, '--cwd', projectRoot, '--write', '--out', target, '--i18n', i18nChoice]);
 }
 

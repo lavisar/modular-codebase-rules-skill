@@ -25,7 +25,7 @@ together, in one parallel batch:
 | Writing new test files | `rules/tests.md` |
 | Type modelling, logging, env vars/secrets, commits | `rules/code-style.md` |
 
-The detection report already covers the stack and scripts, so do not open `package.json` or config
+With a detection report, do not open `package.json` or config
 files to rediscover them. Read one existing module as the pattern, plus the files you will change.
 
 ## 2. Always
@@ -47,17 +47,11 @@ files to rediscover them. Read one existing module as the pattern, plus the file
 user-facing text, and its **Validation commands** are the exact commands to run; `null` means the
 repo has no such script, so skip that check.
 
-It is at `.agents/skills/modular-codebase-rules/project-detection.md` when this skill was installed into
-the project. Not there → run this skill's own detector once and use what it prints as the report:
-
-```bash
-node <folder of this SKILL.md>/scripts/detect-framework.mjs --cwd "$PWD" --format markdown
-```
-
-There, but stale after a dependency/lockfile/tooling change → run the same with `--write` instead of
-`--format markdown`. Do not pass `--i18n` yourself; a refresh keeps the user's answer.
+It is at `.agents/skills/modular-codebase-rules/project-detection.md` when the rules were installed into
+the project, and says how to refresh itself. Not there → work the same facts out once from
+`package.json`, the lockfile, config file names, locale folders, and the strings in nearby files.
 
 ## 4. Before reporting
 
-- Run the detected lint and typecheck, plus tests related to the change; add build if config or dependencies changed. Run them through `node <folder of this SKILL.md>/scripts/run-quiet.mjs <command>` to keep long logs out of context. Fix what fails.
+- Run the detected lint and typecheck, plus tests related to the change; add build if config or dependencies changed. Keep long logs out of context: read only the failures and the summary. Fix what fails.
 - Report which files changed, what you did not do, and any failure with its output.

@@ -11,7 +11,7 @@ const commands = {
 	'install-skill': join(root, 'bin', 'install-skill.mjs'),
 	'install-codex-skill': join(root, 'bin', 'install-skill.mjs'),
 	'install-agent-rules': join(root, 'scripts', 'install-agent-instructions.mjs'),
-	detect: join(root, 'plugin/skills/modular-codebase-rules/scripts/detect-framework.mjs'),
+	detect: join(root, 'scripts', 'detect-framework.mjs'),
 };
 
 if (command === 'help' || command === '--help' || command === '-h') {
