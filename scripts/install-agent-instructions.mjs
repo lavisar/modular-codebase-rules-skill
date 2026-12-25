@@ -8,7 +8,7 @@ import { cancel, intro, isCancel, log, multiselect, note, outro, select, spinner
 import pc from 'picocolors';
 
 const execFileAsync = promisify(execFile);
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const skillSource = resolve(dirname(fileURLToPath(import.meta.url)), '../plugin/skills/modular-codebase-rules');
 const skillRelativeDir = '.agents/skills/modular-codebase-rules';
 const startMarker = '<!-- modular-codebase-rules:start -->';
 const endMarker = '<!-- modular-codebase-rules:end -->';
@@ -148,7 +148,7 @@ function parseArgs(argv) {
 }
 
 async function runDetector(projectRoot) {
-	const detector = join(packageRoot, 'scripts', 'detect-framework.mjs');
+	const detector = join(skillSource, 'scripts', 'detect-framework.mjs');
 	const { stdout } = await execFileAsync(process.execPath, [detector, '--cwd', projectRoot, '--format', 'json']);
 	return JSON.parse(stdout);
 }
@@ -259,22 +259,13 @@ function parseAgentMode(value) {
 }
 
 async function copyRulePack(target) {
-	const files = [
-		['SKILL.md', 'SKILL.md'],
-		['ARCHITECTURE.md', 'architecture.md'],
-	];
-	for (const [source, destination] of files) {
-		await cp(join(packageRoot, source), join(target, destination));
-	}
-	await cp(join(packageRoot, 'rules'), join(target, 'rules'), { recursive: true });
+	await cp(skillSource, target, { recursive: true });
 	// Files from older versions; an upgrade must not leave them for agents to read.
 	for (const old of ['coding-rules.md', 'checklist.md']) await rm(join(target, old), { force: true });
-	await mkdir(join(target, 'scripts'), { recursive: true });
-	for (const script of ['detect-framework.mjs', 'run-quiet.mjs']) await cp(join(packageRoot, 'scripts', script), join(target, 'scripts', script));
 }
 
 async function writeDetection(target, projectRoot, i18nChoice) {
-	const detector = join(packageRoot, 'scripts', 'detect-framework.mjs');
+	const detector = join(skillSource, 'scripts', 'detect-framework.mjs');
 	await execFileAsync(process.execPath, [detector, '--cwd', projectRoot, '--write', '--out', target, '--i18n', i18nChoice]);
 }
 
