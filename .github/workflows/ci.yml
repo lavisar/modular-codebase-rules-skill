@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run validate
+      - name: Install into a sample project
+        run: |
+          cp -R evals/fixture "$RUNNER_TEMP/app"
+          node scripts/install-agent-instructions.mjs --cwd "$RUNNER_TEMP/app" --yes --agents all --i18n no
+          test -f "$RUNNER_TEMP/app/AGENTS.md"
+          test -f "$RUNNER_TEMP/app/.agents/skills/modular-codebase-rules/rules/data.md"
+
+  # Publishes when a push to main carries a version npm does not have yet. npm trusts this
+  # workflow by its file name (Trusted Publishing), so there is no token; do not rename the file.
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Publish if the version is new
+        run: |
+          package="$(node -p "const p = require('./package.json'); p.name + '@' + p.version")"
+          if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
+            echo "$package is already on npm, nothing to publish."
+          else
+            npm publish
+          fi

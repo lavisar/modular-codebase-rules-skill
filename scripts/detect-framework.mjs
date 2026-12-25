@@ -49,10 +49,11 @@ const args = parseArgs(process.argv.slice(2));
 const cwd = resolve(args.cwd ?? process.cwd());
 const format = args.format ?? 'json';
 
-const result = await detectProject(cwd, { i18nChoice: args.i18n ?? 'auto' });
+const outDir = resolve(args.out ?? join(cwd, SKILL_RELATIVE_DIR));
+
+const result = await detectProject(cwd, { i18nChoice: args.i18n ?? await readSavedI18nAnswer(outDir) });
 
 if (args.write) {
-	const outDir = resolve(args.out ?? join(cwd, SKILL_RELATIVE_DIR));
 	await writeDetectionFiles(outDir, result);
 	console.log(`Wrote project-detection.{json,md} to ${outDir}`);
 } else if (format === 'markdown') {
@@ -76,8 +77,9 @@ function parseArgs(argv) {
   --write   Refresh project-detection.json and project-detection.md instead of
             printing to stdout. Defaults to <cwd>/${SKILL_RELATIVE_DIR}.
   --out     Directory to write the detection files into (implies --write).
-  --i18n    Record whether display strings go through i18n. "auto" (default)
-            answers from detected signals; "no" pins strings to the codebase's
+  --i18n    Record whether display strings go through i18n. Omit it to keep the
+            answer saved by an earlier run. "auto" discards that answer and
+            infers from detected signals; "no" pins strings to the codebase's
             own natural language instead.`);
 			process.exit(0);
 		}
@@ -91,6 +93,13 @@ function normaliseI18nChoice(value) {
 	if (['yes', 'y', 'true', '1'].includes(choice)) return 'yes';
 	if (['no', 'n', 'false', '0'].includes(choice)) return 'no';
 	return 'auto';
+}
+
+// Only a user's answer is kept. An inferred one must be re-inferred, or it would go stale.
+async function readSavedI18nAnswer(outDir) {
+	const saved = await readJsonIfExists(join(outDir, 'project-detection.json'));
+	if (saved?.i18n?.answeredBy !== 'user') return 'auto';
+	return saved.i18n.enabled ? 'yes' : 'no';
 }
 
 async function writeDetectionFiles(outDir, detection) {
@@ -342,16 +351,17 @@ async function detectSourceLanguage(sourceFiles) {
 
 	const ranked = [...scores.entries()].sort((left, right) => right[1] - left[1]);
 	const [topLanguage, topCount] = ranked[0] ?? [null, 0];
-	if (!topLanguage || topCount < 10) {
+	// A few characters can be a stray name, so 5-9 count only as a low-confidence guess.
+	if (!topLanguage || topCount < 5) {
 		return {
 			language: 'en',
 			confidence: scanned === 0 ? 'unknown' : 'low',
-			evidence: `no non-Latin script found in ${scanned} scanned source files; assuming English`,
+			evidence: `too few distinctive characters in ${scanned} scanned source files; assuming English`,
 		};
 	}
 	return {
 		language: topLanguage,
-		confidence: topCount >= 50 ? 'high' : 'medium',
+		confidence: topCount >= 50 ? 'high' : topCount >= 10 ? 'medium' : 'low',
 		evidence: `${topCount} ${topLanguage} characters across ${scanned} scanned source files`,
 	};
 }
@@ -391,24 +401,11 @@ function isRealScript(script) {
 	return !/no test specified/i.test(script);
 }
 
+// Only what the rule files do not already say; those load next to this report.
 function buildRecommendations(context) {
 	const recommendations = [];
-	if (context.language === 'typescript') recommendations.push('Keep strict TypeScript rules active.');
-	if (context.renderer === 'react') recommendations.push('Use function components, named exports, and custom hooks for reusable logic.');
 	if (context.framework === 'next') recommendations.push('Respect Next.js app/pages routing; do not force Vite-style router structure.');
 	if (context.framework === 'vite') recommendations.push('Use Vite conventions; keep routing explicit unless the repo already uses file-based routing.');
-	if (context.serverState.includes('tanstack-query')) recommendations.push('Put REST server state behind TanStack Query hooks and stable query-key factories.');
-	if (context.serverState.includes('swr')) recommendations.push('Put REST server state behind SWR hooks and stable key factories.');
-	if (context.clientState.includes('zustand')) recommendations.push('Keep Zustand for client state only; do not mirror REST cache in stores.');
-	if (context.styling.includes('tailwind-v4')) recommendations.push('Use Tailwind v4 @theme tokens; do not create tailwind.config.js unless the repo already has one.');
-	if (context.styling.includes('tailwind')) recommendations.push('Use existing Tailwind config and tokens; avoid hardcoded colors.');
-	if (context.testing.length > 0) recommendations.push(`Use existing test stack: ${context.testing.join(', ')}.`);
-	if (context.i18n?.enabled) {
-		const via = context.i18n.libraries.length > 0 ? context.i18n.libraries.join(', ') : 'the existing translation setup';
-		recommendations.push(`Route every display string through ${via}; add each new key to all locales.`);
-	} else {
-		recommendations.push(`Write display strings inline in ${context.i18n?.sourceLanguage ?? 'en'} — the codebase's own language. Do not introduce an i18n library.`);
-	}
 	return recommendations;
 }
 
@@ -428,7 +425,7 @@ function toI18nSection(i18n) {
 	if (i18n.enabled) {
 		lines.push(
 			'**Rule:** never hardcode a display string. Add the key through the library above and',
-			'add it to every locale listed. Follow `coding-rules.md` section 10.',
+			'add it to every locale listed. Follow `rules/ui.md`.',
 		);
 		if (i18n.libraries.length === 0) {
 			lines.push(
@@ -511,7 +508,7 @@ function toMarkdown(result) {
 		'',
 		'## Validation commands',
 		'',
-		'Substitute these for the placeholders in `checklist.md`. `null` means the repo has no such',
+		'Run these exact commands to validate a change. `null` means the repo has no such',
 		'script — skip that check instead of inventing a command.',
 		'',
 		`- lint: ${formatCommand(result.commands.lint)}`,
@@ -520,18 +517,8 @@ function toMarkdown(result) {
 		`- e2e: ${formatCommand(result.commands.e2e)}`,
 		`- build: ${formatCommand(result.commands.build)}`,
 		'',
-		'## Recommendations',
-		...(result.recommendations.length
-			? result.recommendations.map((item) => `- ${item}`)
-			: ['- No framework-specific recommendation detected. Use universal modularity rules only.']),
-		'',
-		'---',
-		'',
-		'Stale after a dependency, lockfile, or tooling change. Refresh with:',
-		'',
-		'```bash',
-		'node .agents/skills/modular-codebase-rules/scripts/detect-framework.mjs --cwd "$PWD" --write',
-		'```',
+		...(result.recommendations.length ? ['## Recommendations', '', ...result.recommendations.map((item) => `- ${item}`), ''] : []),
+		'Stale after a dependency, lockfile, or tooling change: refresh as described in `SKILL.md`.',
 	];
 	return lines.join('\n');
 }

@@ -7,6 +7,8 @@ Next/Nuxt/SvelteKit/Angular/React Native.
 
 ## Target directory tree
 
+Create only the folders and files the task needs, not the whole tree.
+
 ```
 src/
   main.tsx                      # Entry — ReactDOM.createRoot
@@ -21,21 +23,10 @@ src/
     app-provider.tsx            # QueryClientProvider, Theme, i18n
 
   modules/                      # FEATURE MODULES — self-contained
-    chat/
-      components/               # chat-specific UI
-      hooks/                    # chat-specific logic/state (use-*.hook.ts)
-      api/                      # module API calls + query keys
-        chat.api.ts
-        chat.query-key.ts
-      lib/ | utils/             # pure helpers (format, map)
-      types/                    # *.type.ts
-      constants/                # *.constant.ts
-      stores/                   # client state store (use-*.store.ts)
-      services/                 # multi-step orchestration
-      views/                    # composes components into a screen
-        chat-page-view.tsx
+    <feature>/                  # layers: see "Layers inside a module"
+      components/ hooks/ api/ utils/ types/ constants/ stores/ services/
+      views/<feature>-page-view.tsx
                                 # ❌ NO index.ts
-    <feature>/                  # same structure, repeated
 
   components/                   # SHARED across the whole app
     ui/                         # shadcn primitives (button, input, dialog…)
@@ -43,9 +34,9 @@ src/
     common/                     # empty-state, error-state, loading-state
 
   hooks/                        # shared hooks/composables (use-debounce…)
-    queries/                    # ⚠ currently the central home for query keys + query hooks
+    queries/                    # query hooks used by 2+ features only
   lib/                          # shared infrastructure: logger, utils, single-flight…
-  api/                          # ⚠ currently the central home for the axios client + API calls
+  api/                          # shared HTTP client, interceptors, error helpers
   config/                       # app/env/route/theme config
   constants/                    # shared constants
   types/                        # shared types
@@ -53,47 +44,19 @@ src/
   assets/                       # images/ icons/ fonts/
 ```
 
-## Reality vs target (do not confuse them)
-
-| Current reality | Target | How to handle it |
-|---|---|---|
-| API calls centralized in `src/api/*.ts` | `modules/<feature>/api/*.api.ts` | **New** files go in the module. Leave old files alone until a deliberate refactor |
-| Query keys centralized in `src/hooks/queries/query-keys.ts` | `<module>/api/*.query-key.ts` | **Keep adding keys to the central file** until the whole cluster is split out — one source of truth matters more than the ideal location |
-| No `src/router/` yet — routes live in `App.tsx` | `src/router/` | Split it out only when the task requires it |
-| Only one module: `modules/chat` | many modules | A new feature gets a new module; do not stuff it into `chat` |
-| `src/components/landing/` is feature-specific | `src/modules/landing/` | Known technical debt (backlog #2) |
-| 3 leftover `index.ts` barrels | 0 barrels | Do not create new ones; do not extend the old ones |
-
 ## Rules for deciding "where does this file go"
 
-```
-Used by exactly one feature?
-├─ YES → src/modules/<feature>/<layer>/
-└─ NO (2+ features, or app-wide)
-   ├─ UI primitive with no business logic   → src/components/ui/
-   ├─ reusable state UI                     → src/components/common/
-   ├─ layout shell                          → src/components/layouts/
-   ├─ pure hook not tied to a feature       → src/hooks/
-   ├─ pure function / infrastructure        → src/lib/
-   ├─ shared type                           → src/types/
-   └─ constant / configuration              → src/constants/ | src/config/
-```
+Used by exactly one feature → `src/modules/<feature>/<layer>/`. Used by 2+ features or app-wide →
+the matching shared folder in the tree above.
 
 Unsure whether something is shared? → **put it in the module.** Promote it to shared once
 there is a real second consumer, not on speculation.
 
 ## One feature's API setup lives in one module
 
-Everything a feature needs to call its endpoints stays together, under that feature's module:
-
-```
-modules/<feature>/
-  api/<feature>.api.ts          # request + response mapping
-  api/<feature>.query-key.ts    # cache keys for those requests
-  hooks/use-*-query.hook.ts     # the only thing the UI calls
-  types/<feature>.type.ts       # request / response / domain types
-  services/                     # orchestration over several of those calls
-```
+Under `modules/<feature>/`: `api/<feature>.api.ts` (request + response mapping),
+`api/<feature>.query-key.ts`, `hooks/use-*-query.hook.ts` (the only thing the UI calls), and
+`types/<feature>.type.ts`.
 
 - Do **not** split one feature's API setup across `src/api/`, `src/hooks/queries/`, and the
   module. Adding an endpoint should touch one module, not three shared directories.
@@ -105,8 +68,8 @@ modules/<feature>/
 - Framework with its own server layer (Next route handlers/server actions, Nuxt `server/`,
   SvelteKit `+page.server.ts`) → keep the server file where the framework requires it, and keep
   the client-side cluster in the module.
-- Exception: the repo already centralizes these (see the reality table above). Respect its
-  single source of truth and place only *new* clusters in the module.
+- Exception: the repo already centralizes API files or query keys. Leave the existing ones where
+  they are and place only *new* clusters in the module, unless the task is that refactor.
 
 ## Module boundaries
 
@@ -130,3 +93,30 @@ modules/<feature>/
 | `stores/` | client state store/slice | server state (belongs in the data-fetching cache) |
 | `services/` | multi-step orchestration | JSX |
 | `types/`, `constants/` | declarations | logic |
+
+## Naming & format
+
+| Subject | Convention | Example |
+|---|---|---|
+| File | kebab-case | `chat-input.tsx`, `home-component.tsx`, `map-be-message-response.ts` |
+| Hook | `use-*.hook.ts` | `use-chat-messages.hook.ts` |
+| Store | `use-*.store.ts` | `use-chat.store.ts` |
+| Type file | `*.type.ts` | `message.type.ts` |
+| Constant file | `*.constant.ts` | `chat.constant.ts` |
+| API file | `*.api.ts` | `chat.api.ts` |
+| Query key file | `*.query-key.ts` | `chat.query-key.ts` |
+| Test | `*.test.ts` next to the file under test | `timeline-order.test.ts` |
+| Component symbol | PascalCase | `ChatInput`, `HomeComponent` |
+| Constant | SCREAMING_SNAKE_CASE | `MAX_RETRY_COUNT` |
+| Boolean | `is/has/should/can` prefix | `isConnected` |
+
+Component filenames stay kebab-case even when the exported component symbol is PascalCase:
+`home-component.tsx` exports `HomeComponent`.
+
+That table is the origin repo's convention. If the current repo already has a different one
+(Next uses `page.tsx`/`route.ts`, Angular uses `*.service.ts`) → **follow the repo**, do not
+migrate it to this table.
+
+Format: use the formatter configured in the repo (Prettier/Biome/ESLint stylistic) — run it,
+do not format by hand. No formatter in the repo → match the surrounding file, and never
+reformat files outside the task scope.

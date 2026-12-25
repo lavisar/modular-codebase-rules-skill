@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+@theme {
+	--color-primary: #12214d;
+	--color-foreground: #1a1a1a;
+	--color-muted-foreground: #6b7280;
+}
