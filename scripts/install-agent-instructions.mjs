@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFile } from 'node:child_process';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -177,13 +177,18 @@ async function resolveI18nChoice(detection) {
 		return explicit;
 	}
 
-	const suggested = detection.i18n.detected ? 'yes' : 'no';
+	const saved = detection.i18n.answeredBy === 'user' ? (detection.i18n.enabled ? 'yes' : 'no') : null;
+	const suggested = saved ?? (detection.i18n.detected ? 'yes' : 'no');
 	const reason = detection.i18n.detected
 		? `found ${[...detection.i18n.libraries, ...detection.i18n.localeDirs].join(', ')}`
 		: 'no i18n library or locale folder found';
 
 	// Nobody was asked, so keep the answer labelled as inferred rather than user-supplied.
 	if (args.yes || !process.stdin.isTTY) {
+		if (saved) {
+			log.info(`i18n: ${saved} (kept from the previous install)`);
+			return saved;
+		}
 		log.info(`i18n: ${suggested} (${reason}${args.yes ? '' : '; non-interactive install'})`);
 		return 'auto';
 	}
@@ -257,15 +262,15 @@ async function copyRulePack(target) {
 	const files = [
 		['SKILL.md', 'SKILL.md'],
 		['ARCHITECTURE.md', 'architecture.md'],
-		['CODING-RULES.md', 'coding-rules.md'],
-		['CHECKLIST.md', 'checklist.md'],
-		['REVIEW-BACKLOG.md', 'review-backlog.md'],
 	];
 	for (const [source, destination] of files) {
 		await cp(join(packageRoot, source), join(target, destination));
 	}
+	await cp(join(packageRoot, 'rules'), join(target, 'rules'), { recursive: true });
+	// Files from older versions; an upgrade must not leave them for agents to read.
+	for (const old of ['coding-rules.md', 'checklist.md']) await rm(join(target, old), { force: true });
 	await mkdir(join(target, 'scripts'), { recursive: true });
-	await cp(join(packageRoot, 'scripts', 'detect-framework.mjs'), join(target, 'scripts', 'detect-framework.mjs'));
+	for (const script of ['detect-framework.mjs', 'run-quiet.mjs']) await cp(join(packageRoot, 'scripts', script), join(target, 'scripts', script));
 }
 
 async function writeDetection(target, projectRoot, i18nChoice) {
@@ -343,24 +348,21 @@ function buildGenericShim() {
 	return `${startMarker}
 # AI Agent Rules
 
-This repository uses the project-local skill at:
+Work lean: locate code with one content grep, read only what you will change, batch reads and edits in parallel, and do not explore further once you know the change. If you can run commands, run typecheck and related tests before reporting.
+- Skip node_modules, build output, lockfiles, logs, and \`.agents/\` when searching.
+- Patch files, do not rewrite them. Run only related tests first; run them as \`node ${skillRelativeDir}/scripts/run-quiet.mjs <command>\`, which prints only failures and the summary.
+- Small task: no subagents and no repeated self-review.
 
-\`${skillRelativeDir}/SKILL.md\`
+**Always**
+- Follow the framework's and repo's existing conventions, naming, and import alias. Write display strings the way nearby ones are written (same language, same i18n use).
+- No new dependency, barrel \`index.ts\`, \`any\`, \`console.*\`, hardcoded color (use tokens and the repo's class helper), or drive-by change.
+- Bug fix: fix the root cause. If that code already has a test file, add a case there; if not, just say so.
 
-Token budget: read this pointer first. Do not preload the full rule pack.
+**New feature or component**: read one sibling module as the pattern and keep everything in \`modules/<feature>/\`. Unless the repo names things differently:
+- \`types/<feature>.type.ts\`, \`api/<feature>.api.ts\` (shared HTTP client; throw on an empty body), \`api/<feature>.query-key.ts\`, \`hooks/use-<feature>-query.hook.ts\`, \`components/\`, \`views/\`.
+- UI never calls HTTP directly. Server data stays in the query cache, not a store; mutations invalidate it. Handle loading, error, and empty.
 
-Before editing code:
-1. Read \`${skillRelativeDir}/SKILL.md\`.
-2. Read \`${skillRelativeDir}/project-detection.md\` when the skill tells you to inspect the cached detection.
-3. Read deeper files only when needed:
-   - \`${skillRelativeDir}/architecture.md\` for new/moved files or module boundaries.
-   - \`${skillRelativeDir}/coding-rules.md\` for hooks, API, stores, styling, tests.
-   - \`${skillRelativeDir}/checklist.md\` before final response or commit.
-   - \`${skillRelativeDir}/review-backlog.md\` only if its paths exist in this repo.
-
-Core rule: follow detected framework conventions, keep feature code modular, keep UI out of direct HTTP calls, keep server state out of client stores, avoid barrel exports unless repo requires them, and keep diffs scoped.
-
-Display strings: follow the **Display strings (i18n)** section of \`project-detection.md\`. It records whether this repo uses i18n and, if not, which natural language new strings must be written in.
+**Only** when there is no sibling to copy, or for a refactor across modules, a new store, or auth/env/secrets work: read \`${skillRelativeDir}/SKILL.md\`; it says which other files to open.
 ${endMarker}
 `;
 }

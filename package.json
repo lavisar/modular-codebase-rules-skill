@@ -1,6 +1,6 @@
 {
 	"name": "modular-codebase-rules-skill",
-	"version": "0.1.3",
+	"version": "0.2.0",
 	"description": "AI-agent skill for modular codebase rules with framework detection.",
 	"type": "module",
 	"license": "MIT",
@@ -49,9 +49,7 @@
 		"README.md",
 		"SKILL.md",
 		"ARCHITECTURE.md",
-		"CODING-RULES.md",
-		"CHECKLIST.md",
-		"REVIEW-BACKLOG.md",
+		"rules/",
 		"agents/",
 		"bin/",
 		"scripts/"
@@ -60,7 +58,9 @@
 		"install-skill": "node ./bin/install-skill.mjs",
 		"install-agent-rules": "node ./scripts/install-agent-instructions.mjs",
 		"detect": "node ./scripts/detect-framework.mjs",
-		"validate": "node --check ./bin/install-skill.mjs && node --check ./bin/modular-codebase-rules.mjs && node --check ./scripts/detect-framework.mjs && node --check ./scripts/install-agent-instructions.mjs && npm pack --dry-run"
+		"test": "node --test test/detect-framework.test.mjs test/run-quiet.test.mjs",
+		"eval": "node ./evals/run.mjs",
+		"validate": "npm test && node --check ./bin/install-skill.mjs && node --check ./bin/modular-codebase-rules.mjs && node --check ./scripts/detect-framework.mjs && node --check ./scripts/install-agent-instructions.mjs && node --check ./scripts/run-quiet.mjs && npm pack --dry-run"
 	},
 	"engines": {
 		"node": ">=18"
