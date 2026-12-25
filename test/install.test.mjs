@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -27,11 +27,22 @@ test('Claude gets the rules once, also when upgrading from 0.2.0', (t) => {
 	install();
 	assert.equal(existsSync(nested), false, 'a file holding only our block is removed');
 
-	writeFileSync(nested, `# Team notes\n\n${block}\nKeep me.\n`);
+	writeFileSync(nested, `    npm test\n\n${block}\nKeep me.\n`);
 	install();
 	const kept = readFileSync(nested, 'utf8');
-	assert.match(kept, /# Team notes[\s\S]*Keep me\./);
-	assert.doesNotMatch(kept, /modular-codebase-rules/);
+	assert.equal(kept, '    npm test\n\n\n\nKeep me.\n', 'other content is untouched');
 	assert.equal(readFileSync(join(cwd, 'CLAUDE.md'), 'utf8'), block, 'reinstalling changes nothing');
 	assert.equal(readFileSync(cursorPath, 'utf8'), cursor, 'reinstalling keeps one frontmatter');
+
+	rmSync(nested);
+	symlinkSync('../CLAUDE.md', nested);
+	install();
+	assert.equal(readFileSync(join(cwd, 'CLAUDE.md'), 'utf8'), block, 'nested file linked to the root file');
+
+	rmSync(nested);
+	rmSync(join(cwd, 'CLAUDE.md'));
+	writeFileSync(nested, block);
+	symlinkSync('.claude/CLAUDE.md', join(cwd, 'CLAUDE.md'));
+	install();
+	assert.equal(readFileSync(join(cwd, 'CLAUDE.md'), 'utf8'), block, 'root file linked to the nested file');
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFile } from 'node:child_process';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -293,7 +293,7 @@ async function writeAgentShims(projectRoot, shouldForce, selectedAgentIds) {
 		const outcome = await writeShim(join(projectRoot, relativePath), content, shouldForce);
 		written.push({ path: relativePath, ...outcome });
 	}
-	if (selectedAgentIds.includes('claude') && await removeShim(join(projectRoot, '.claude/CLAUDE.md'))) {
+	if (selectedAgentIds.includes('claude') && await removeShim(join(projectRoot, '.claude/CLAUDE.md'), join(projectRoot, 'CLAUDE.md'))) {
 		written.push({ path: '.claude/CLAUDE.md', action: 'duplicate block removed' });
 	}
 	return written;
@@ -301,9 +301,11 @@ async function writeAgentShims(projectRoot, shouldForce, selectedAgentIds) {
 
 // Up to 0.2.0 the block also went into .claude/CLAUDE.md. Claude Code loads both files, so the
 // rules were paid for twice. Only our block goes; the file goes too when nothing else is in it.
-async function removeShim(path) {
+async function removeShim(path, activePath) {
 	let existing = '';
 	try {
+		// One may be a symlink to the other; then there is no duplicate, only the rules themselves.
+		if (await realpath(path) === await realpath(activePath)) return false;
 		existing = await readFile(path, 'utf8');
 	} catch {
 		return false;
@@ -311,8 +313,8 @@ async function removeShim(path) {
 	const start = existing.indexOf(startMarker);
 	const end = existing.indexOf(endMarker, start);
 	if (start === -1 || end === -1) return false;
-	const rest = `${existing.slice(0, start).trimEnd()}\n${existing.slice(end + endMarker.length)}`.trim();
-	if (rest) await writeFile(path, `${rest}\n`);
+	const rest = existing.slice(0, start) + existing.slice(end + endMarker.length);
+	if (rest.trim()) await writeFile(path, rest);
 	else await rm(path);
 	return true;
 }
