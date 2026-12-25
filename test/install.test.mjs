@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const installer = fileURLToPath(new URL('../scripts/install-agent-instructions.mjs', import.meta.url));
+
+test('Claude gets the rules once, also when upgrading from 0.2.0', (t) => {
+	const cwd = mkdtempSync(join(tmpdir(), 'install-'));
+	t.after(() => rmSync(cwd, { recursive: true, force: true }));
+	const install = () => execFileSync(process.execPath, [installer, '--cwd', cwd, '--yes', '--agents', 'claude,cursor'], { stdio: 'ignore' });
+	const nested = join(cwd, '.claude/CLAUDE.md');
+	writeFileSync(join(cwd, 'package.json'), '{}');
+
+	install();
+	const block = readFileSync(join(cwd, 'CLAUDE.md'), 'utf8');
+	assert.match(block, /modular-codebase-rules:start/);
+	assert.equal(existsSync(nested), false);
+	const cursorPath = join(cwd, '.cursor/rules/modular-codebase-rules.mdc');
+	const cursor = readFileSync(cursorPath, 'utf8');
+
+	mkdirSync(join(cwd, '.claude'), { recursive: true });
+	writeFileSync(nested, block);
+	install();
+	assert.equal(existsSync(nested), false, 'a file holding only our block is removed');
+
+	writeFileSync(nested, `# Team notes\n\n${block}\nKeep me.\n`);
+	install();
+	const kept = readFileSync(nested, 'utf8');
+	assert.match(kept, /# Team notes[\s\S]*Keep me\./);
+	assert.doesNotMatch(kept, /modular-codebase-rules/);
+	assert.equal(readFileSync(join(cwd, 'CLAUDE.md'), 'utf8'), block, 'reinstalling changes nothing');
+	assert.equal(readFileSync(cursorPath, 'utf8'), cursor, 'reinstalling keeps one frontmatter');
+});

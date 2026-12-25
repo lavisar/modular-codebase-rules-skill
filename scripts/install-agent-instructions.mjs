@@ -22,7 +22,7 @@ const agentDefinitions = [
 	{
 		id: 'claude',
 		label: 'Claude Code',
-		paths: ['CLAUDE.md', '.claude/CLAUDE.md'],
+		paths: ['CLAUDE.md'],
 	},
 	{
 		id: 'gemini',
@@ -293,7 +293,28 @@ async function writeAgentShims(projectRoot, shouldForce, selectedAgentIds) {
 		const outcome = await writeShim(join(projectRoot, relativePath), content, shouldForce);
 		written.push({ path: relativePath, ...outcome });
 	}
+	if (selectedAgentIds.includes('claude') && await removeShim(join(projectRoot, '.claude/CLAUDE.md'))) {
+		written.push({ path: '.claude/CLAUDE.md', action: 'duplicate block removed' });
+	}
 	return written;
+}
+
+// Up to 0.2.0 the block also went into .claude/CLAUDE.md. Claude Code loads both files, so the
+// rules were paid for twice. Only our block goes; the file goes too when nothing else is in it.
+async function removeShim(path) {
+	let existing = '';
+	try {
+		existing = await readFile(path, 'utf8');
+	} catch {
+		return false;
+	}
+	const start = existing.indexOf(startMarker);
+	const end = existing.indexOf(endMarker, start);
+	if (start === -1 || end === -1) return false;
+	const rest = `${existing.slice(0, start).trimEnd()}\n${existing.slice(end + endMarker.length)}`.trim();
+	if (rest) await writeFile(path, `${rest}\n`);
+	else await rm(path);
+	return true;
 }
 
 async function writeShim(path, content, shouldForce) {
@@ -341,7 +362,9 @@ function replaceMarkedBlock(existing, nextBlock) {
 	const start = existing.indexOf(startMarker);
 	const end = existing.indexOf(endMarker, start);
 	if (start === -1 || end === -1) return `${existing.trimEnd()}\n\n${nextBlock}`;
-	return `${existing.slice(0, start)}${nextBlock}${existing.slice(end + endMarker.length)}`;
+	// Only the block itself: the text around it, such as Cursor's frontmatter, is already in the file.
+	const block = nextBlock.slice(nextBlock.indexOf(startMarker)).trimEnd();
+	return `${existing.slice(0, start)}${block}${existing.slice(end + endMarker.length)}`;
 }
 
 function buildGenericShim() {
