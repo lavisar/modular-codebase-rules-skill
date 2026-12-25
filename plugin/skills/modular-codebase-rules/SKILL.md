@@ -14,7 +14,7 @@ count), API call, store, or dependency:
 - Match the surrounding code. Bug fix → if that code already has a test file, add a case there; if not, just say so.
 - Validate with the scripts that exist in `package.json`.
 
-**Anything larger** — read `project-detection.md` (next to this file) and every matching row below
+**Anything larger** — read `project-detection.md` (section 3) and every matching row below
 together, in one parallel batch:
 
 | The task involves | Read |
@@ -43,20 +43,21 @@ files to rediscover them. Read one existing module as the pattern, plus the file
 
 ## 3. Detection report
 
-`project-detection.md` caches the stack. Its **Display strings (i18n)** block is authoritative for
+`project-detection.md` describes the stack. Its **Display strings (i18n)** block is authoritative for
 user-facing text, and its **Validation commands** are the exact commands to run; `null` means the
 repo has no such script, so skip that check.
 
-Missing, or stale after a dependency/lockfile/tooling change → refresh it from the project root:
+It is at `.agents/skills/modular-codebase-rules/project-detection.md` when this skill was installed into
+the project. Not there → run this skill's own detector once and use what it prints as the report:
 
 ```bash
-node .agents/skills/modular-codebase-rules/scripts/detect-framework.mjs --cwd "$PWD" --write
-# installed globally: modular-codebase-rules detect --cwd "$PWD" --write
+node <folder of this SKILL.md>/scripts/detect-framework.mjs --cwd "$PWD" --format markdown
 ```
 
-Do not pass `--i18n` yourself; a refresh keeps the user's answer.
+There, but stale after a dependency/lockfile/tooling change → run the same with `--write` instead of
+`--format markdown`. Do not pass `--i18n` yourself; a refresh keeps the user's answer.
 
 ## 4. Before reporting
 
-- Run the detected lint and typecheck, plus tests related to the change; add build if config or dependencies changed. Run them through `scripts/run-quiet.mjs <command>` to keep long logs out of context. Fix what fails.
+- Run the detected lint and typecheck, plus tests related to the change; add build if config or dependencies changed. Run them through `node <folder of this SKILL.md>/scripts/run-quiet.mjs <command>` to keep long logs out of context. Fix what fails.
 - Report which files changed, what you did not do, and any failure with its output.

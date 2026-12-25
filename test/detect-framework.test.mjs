@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const detector = fileURLToPath(new URL('../scripts/detect-framework.mjs', import.meta.url));
+const detector = fileURLToPath(new URL('../plugin/skills/modular-codebase-rules/scripts/detect-framework.mjs', import.meta.url));
 
 test('refresh keeps a user i18n answer, re-infers an inferred one', (t) => {
 	const cwd = mkdtempSync(join(tmpdir(), 'detect-'));

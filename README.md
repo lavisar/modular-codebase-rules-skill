@@ -7,6 +7,15 @@
 
 ## Install
 
+As a Claude Code plugin (Claude Code 2.1.275 or later):
+
+```text
+/plugin install modular-codebase-rules --marketplace lavisar/modular-codebase-rules-skill
+```
+
+For any agent, or to keep the rules in the repository, use the installer below. Pick one of the two
+for a project, not both.
+
 Run directly with `npx`:
 
 ```bash
@@ -268,8 +277,8 @@ placement, so a run without the skill is expected to miss some of them.
 
 ### Releasing
 
-CI checks every push and pull request. To release, run `npm version <x.y.z> --no-git-tag-version`
-and merge to `main`: CI publishes any version npm does not have yet. This needs a trusted publisher on npmjs.com for
+CI checks every push and pull request. To release, run `npm version <x.y.z> --no-git-tag-version`,
+set the same version in `plugin/.claude-plugin/plugin.json`, and merge to `main`: CI publishes any version npm does not have yet. This needs a trusted publisher on npmjs.com for
 the workflow file `ci.yml`.
 
 ## Notes

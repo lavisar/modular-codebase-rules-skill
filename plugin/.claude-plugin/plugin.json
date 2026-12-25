@@ -1,0 +1,19 @@
+{
+  "name": "modular-codebase-rules",
+  "version": "0.3.0",
+  "description": "Framework-aware rules for modular frontend code: detects the stack, then applies only the relevant architecture, API, state, UI, and testing rules.",
+  "author": {
+    "name": "lavisar",
+    "url": "https://github.com/lavisar"
+  },
+  "homepage": "https://github.com/lavisar/modular-codebase-rules-skill",
+  "repository": "https://github.com/lavisar/modular-codebase-rules-skill",
+  "license": "MIT",
+  "keywords": [
+    "architecture",
+    "code-quality",
+    "frontend",
+    "react",
+    "typescript"
+  ]
+}

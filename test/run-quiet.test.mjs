@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const script = fileURLToPath(new URL('../scripts/run-quiet.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../plugin/skills/modular-codebase-rules/scripts/run-quiet.mjs', import.meta.url));
 const quiet = (code) => spawnSync(process.execPath, [script, process.execPath, '-e', code], { encoding: 'utf8' });
 const noise = "for (let i = 0; i < 500; i += 1) console.log('debug ' + i);";
 

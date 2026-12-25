@@ -1,6 +1,6 @@
 {
 	"name": "modular-codebase-rules-skill",
-	"version": "0.2.1",
+	"version": "0.3.0",
 	"description": "AI-agent skill for modular codebase rules with framework detection.",
 	"type": "module",
 	"license": "MIT",
@@ -47,24 +47,22 @@
 		"install-modular-codebase-rules-skill": "scripts/install-agent-instructions.mjs",
 		"install-codex-modular-codebase-rules-skill": "bin/install-skill.mjs",
 		"install-ai-agent-rules": "scripts/install-agent-instructions.mjs",
-		"detect-codebase-framework": "scripts/detect-framework.mjs"
+		"detect-codebase-framework": "plugin/skills/modular-codebase-rules/scripts/detect-framework.mjs"
 	},
 	"files": [
 		"README.md",
-		"SKILL.md",
-		"ARCHITECTURE.md",
-		"rules/",
 		"agents/",
 		"bin/",
+		"plugin/skills/",
 		"scripts/"
 	],
 	"scripts": {
 		"install-skill": "node ./bin/install-skill.mjs",
 		"install-agent-rules": "node ./scripts/install-agent-instructions.mjs",
-		"detect": "node ./scripts/detect-framework.mjs",
-		"test": "node --test test/detect-framework.test.mjs test/run-quiet.test.mjs test/install.test.mjs",
+		"detect": "node ./plugin/skills/modular-codebase-rules/scripts/detect-framework.mjs",
+		"test": "node --test test/detect-framework.test.mjs test/run-quiet.test.mjs test/install.test.mjs test/plugin.test.mjs",
 		"eval": "node ./evals/run.mjs",
-		"validate": "npm test && node --check ./bin/install-skill.mjs && node --check ./bin/modular-codebase-rules.mjs && node --check ./scripts/detect-framework.mjs && node --check ./scripts/install-agent-instructions.mjs && node --check ./scripts/run-quiet.mjs && npm pack --dry-run"
+		"validate": "npm test && node --check ./bin/install-skill.mjs && node --check ./bin/modular-codebase-rules.mjs && node --check ./plugin/skills/modular-codebase-rules/scripts/detect-framework.mjs && node --check ./scripts/install-agent-instructions.mjs && node --check ./plugin/skills/modular-codebase-rules/scripts/run-quiet.mjs && npm pack --dry-run"
 	},
 	"engines": {
 		"node": ">=18"

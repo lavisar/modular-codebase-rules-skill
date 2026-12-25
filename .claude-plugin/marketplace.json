@@ -1,0 +1,14 @@
+{
+  "name": "lavisar-skills",
+  "owner": {
+    "name": "lavisar"
+  },
+  "description": "Agent skills by lavisar.",
+  "plugins": [
+    {
+      "name": "modular-codebase-rules",
+      "source": "./plugin",
+      "description": "Framework-aware rules for modular frontend code: detects the stack, then applies only the relevant architecture, API, state, UI, and testing rules."
+    }
+  ]
+}
