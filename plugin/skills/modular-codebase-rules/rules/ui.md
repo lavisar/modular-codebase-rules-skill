@@ -45,7 +45,7 @@ translate React APIs mechanically.
 - With a data-fetching library in place, use that library's loading/error/data state — do not
   build your own `loading` flag with `useState`.
 - Use the shared state components, e.g. in `src/components/common/` (`LoadingState`, `ErrorState`, `EmptyState`).
-  If they do not exist yet, create them there rather than writing the second inline copy.
+  If they do not exist and the task would write a second inline copy, create them there instead.
 - Every data-fetching screen must handle all **three** states. Never leave a blank UI on error.
 - User-facing errors: a localized message via the repo's toast library or `ErrorState`, never
   the raw error message.
@@ -59,10 +59,10 @@ Read the **Display strings (i18n)** block of `project-detection.md` first and fo
 
 ## Performance
 
-- `React.memo` for items in long lists (`message-item`), together with stable callbacks via
+- `React.memo` for items in long lists, together with stable callbacks via
   `useCallback` and derived values via `useMemo`.
 - Never create a new object/array/function inline as a prop for a memoized component.
 - Effects must not cause fetch waterfalls — parallelize through the repo's data-fetching layer.
-- Long lists (message list, chat history) → consider virtualization.
+- Long lists (feeds, history) → consider virtualization.
 - Large components → split them to limit re-render scope; keep state as close to its use as possible.
-- Heavy imports (emoji picker, LiveKit, lottie) → `lazy()` + `Suspense`.
+- Heavy imports (editors, charts, media) → `lazy()` + `Suspense`.

@@ -1,6 +1,6 @@
 {
   "name": "modular-codebase-rules",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Framework-aware rules for modular frontend code: detects the stack, then applies only the relevant architecture, API, state, UI, and testing rules.",
   "author": {
     "name": "lavisar",

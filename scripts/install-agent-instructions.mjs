@@ -369,7 +369,10 @@ function buildGenericShim() {
 
 Work lean: locate code with one content grep, read only what you will change, batch reads and edits in parallel, and do not explore further once you know the change. If you can run commands, run typecheck and related tests before reporting.
 - Skip node_modules, build output, lockfiles, logs, and \`.agents/\` when searching.
-- Patch files, do not rewrite them. Run only related tests first; run them as \`node ${skillRelativeDir}/scripts/run-quiet.mjs <command>\`, which prints only failures and the summary.
+- Patch files, do not rewrite them. Run only related tests first. Run tests, lint, typecheck, and build as \`node ${skillRelativeDir}/scripts/run-quiet.mjs <command>\`; for more detail, search the log file it names instead of rerunning.
+- In a large file, grep for the symbol and read only that range; do not re-read a file that has not changed.
+- Before changing a shared function's signature or behavior, grep its callers.
+- Do not open \`.env\` or key files; take variable names from \`.env.example\`.
 - Small task: no subagents and no repeated self-review.
 
 **Always**

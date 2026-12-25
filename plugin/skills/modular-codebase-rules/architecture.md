@@ -113,7 +113,7 @@ Under `modules/<feature>/`: `api/<feature>.api.ts` (request + response mapping),
 Component filenames stay kebab-case even when the exported component symbol is PascalCase:
 `home-component.tsx` exports `HomeComponent`.
 
-That table is the origin repo's convention. If the current repo already has a different one
+That table is the default. If the current repo already has a different one
 (Next uses `page.tsx`/`route.ts`, Angular uses `*.service.ts`) → **follow the repo**, do not
 migrate it to this table.
 
