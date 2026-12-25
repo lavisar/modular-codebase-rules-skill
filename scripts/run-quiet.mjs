@@ -11,7 +11,7 @@ import { stripVTControlCharacters } from 'node:util';
 const TAIL = 12;
 const MAX_LINES = 120;
 // ponytail: matches by keyword, not per runner; add a runner's own marker here if one is missed.
-const FAILURE = /\bnot ok\b|[✖✗×●]|\bFAIL(ED)?\b|\b\w*Error\b|\berror\b/;
+const FAILURE = /\bnot ok\b|[✖✗×●]|\bFAIL(ED)?\b|\b\w*Error\b|\berror\b|\bERR(OR)?\b/;
 
 const [command, ...args] = process.argv.slice(2);
 if (!command) {

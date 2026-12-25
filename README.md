@@ -178,7 +178,7 @@ Rough estimates at ~4 bytes per token. Actual counts vary by tokenizer and by ho
 
 | File | Size | ~Tokens | Read when |
 |---|--:|--:|---|
-| `AGENTS.md` (core rules) | 1.8 kB | ~450 | Always |
+| `AGENTS.md` (core rules) | 2.1 kB | ~530 | Always |
 | `SKILL.md` | 3.8 kB | ~940 | Refactors, new stores, auth/env, no sibling module to copy |
 | `project-detection.md` | ~1.5 kB | ~380 | With `SKILL.md` |
 | `architecture.md` | 6.1 kB | ~1,530 | New modules, moved files, naming |
@@ -186,7 +186,7 @@ Rough estimates at ~4 bytes per token. Actual counts vary by tokenizer and by ho
 | `rules/ui.md` | 4.0 kB | ~990 | Components, styling, UI states, display strings |
 | `rules/tests.md` | 0.9 kB | ~220 | Writing new test files |
 | `rules/code-style.md` | 2.1 kB | ~540 | Type modelling, logging, env/secrets, commits |
-| **Whole pack** | **23.6 kB** | **~5,900** | Rarely needed at once |
+| **Whole pack** | **23.9 kB** | **~6,000** | Rarely needed at once |
 
 Measured cost per task, mean of 3 runs with Sonnet (`npm run eval -- --runs 3`):
 
