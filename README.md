@@ -87,7 +87,7 @@ In `--agents all` mode, the installer writes lightweight pointer files for commo
 agents:
 
 - Codex / OpenAI coding agents: `AGENTS.md`
-- Claude Code: `CLAUDE.md`, `.claude/CLAUDE.md`
+- Claude Code: `CLAUDE.md`
 - Gemini: `GEMINI.md`, `.gemini/GEMINI.md`
 - Cursor: `.cursor/rules/modular-codebase-rules.mdc`
 - GitHub Copilot: `.github/copilot-instructions.md`
