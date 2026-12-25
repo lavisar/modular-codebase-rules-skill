@@ -518,7 +518,11 @@ function toMarkdown(result) {
 		`- build: ${formatCommand(result.commands.build)}`,
 		'',
 		...(result.recommendations.length ? ['## Recommendations', '', ...result.recommendations.map((item) => `- ${item}`), ''] : []),
-		'Stale after a dependency, lockfile, or tooling change: refresh as described in `SKILL.md`.',
+		'Stale after a dependency, lockfile, or tooling change. Refresh from the project root; the i18n answer is kept:',
+		'',
+		'```bash',
+		`node ${SKILL_RELATIVE_DIR}/scripts/detect-framework.mjs --cwd "$PWD" --write`,
+		'```',
 	];
 	return lines.join('\n');
 }
