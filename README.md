@@ -266,6 +266,12 @@ tasks use a generated 31-module app and measure what finding the right module co
 `--against <dir>` to compare with another checkout of this package. Each run spends real tokens. "Convention" rules are this skill's own naming and
 placement, so a run without the skill is expected to miss some of them.
 
+### Releasing
+
+CI checks every push and pull request. To release, run `npm version <x.y.z> --no-git-tag-version`
+and merge to `main`: CI publishes any version npm does not have yet. This needs a trusted publisher on npmjs.com for
+the workflow file `ci.yml`.
+
 ## Notes
 
 - The detector is heuristic. It should guide the agent, not replace reading nearby code.

@@ -5,6 +5,10 @@
 	"type": "module",
 	"license": "MIT",
 	"homepage": "https://github.com/lavisar/modular-codebase-rules-skill",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/lavisar/modular-codebase-rules-skill.git"
+	},
 	"private": false,
 	"keywords": [
 		"ai",
